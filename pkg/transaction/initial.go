@@ -29,6 +29,13 @@ func (ctx *Context) GetAssetInitialWorth(a *TxAsset) *big.Rat {
 	return worth
 }
 
+// GetPositionInitialWorth calculates the initial worth of the given position
+func (ctx *Context) GetPositionInitialWorth(p Position) *big.Rat {
+	w := big.NewRat(0, 1)
+	w.Mul(p.Quantity, p.UnitPrice)
+	return w
+}
+
 // GetAssetKeyInitialWorthMap calculates the initial worth of every asset
 func (ctx *Context) GetAssetKeyInitialWorthMap() map[string]*big.Rat {
 	m := map[string]*big.Rat{}

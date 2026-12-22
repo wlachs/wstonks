@@ -2,8 +2,10 @@ package calculation
 
 import (
 	"fmt"
-	"github.com/wlachs/wstonks/pkg/asset"
 	"math/big"
+
+	"github.com/wlachs/wstonks/pkg/asset"
+	"github.com/wlachs/wstonks/pkg/transaction"
 )
 
 // GetAssetWorthMap calculates the current worth of all quantities contained in the transaction.Context with the help of the live asset values
@@ -82,6 +84,22 @@ func (ctx *Context) GetAssetWorth() (*big.Rat, error) {
 
 	assets := assetCtx.Assets
 	return ctx.GetAssetWorthOfAssets(assets)
+}
+
+// GetPositionWorth calculates the current worth of all quantities contained in the transaction.Context with the help of the live asset values
+// retrieved from the asset.Context.
+func (ctx *Context) GetPositionWorth(position transaction.Position) (*big.Rat, error) {
+	assetCtx := ctx.AssetContext
+	if assetCtx == nil {
+		return nil, fmt.Errorf("asset context is missing")
+	}
+
+	assetPriceMap := assetCtx.GetAssetKeyPriceMap()
+
+	worth := big.NewRat(0, 1)
+	worth.Mul(position.Quantity, assetPriceMap[position.Asset.Id])
+
+	return worth, nil
 }
 
 // GetAssetWorthOfAssets calculates the current worth of all quantities contained in the transaction.Context of the given asset slice with
