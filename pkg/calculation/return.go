@@ -2,18 +2,19 @@ package calculation
 
 import (
 	"fmt"
-	"github.com/wlachs/wstonks/pkg/asset"
 	"math/big"
+
+	"github.com/wlachs/wstonks/pkg/asset"
+	"github.com/wlachs/wstonks/pkg/transaction"
 )
 
 // GetAssetReturnMap calculates the current return on all quantities contained in the transaction.Context with the help of the live asset
 // values retrieved from the asset.Context and maps the quantities to their corresponding current return.
 func (ctx *Context) GetAssetReturnMap() (map[*asset.Asset]*big.Rat, error) {
-	assetCtx := ctx.AssetContext
 	txCtx := ctx.TransactionContext
 
-	if assetCtx == nil || txCtx == nil {
-		return nil, fmt.Errorf("asset or transaction context is missing")
+	if txCtx == nil {
+		return nil, fmt.Errorf("transaction context is missing")
 	}
 
 	assetWorthMap, err := ctx.GetAssetWorthMap()
@@ -31,6 +32,41 @@ func (ctx *Context) GetAssetReturnMap() (map[*asset.Asset]*big.Rat, error) {
 			ret.Set(currentWorth)
 			ret.Sub(ret, initialWorth)
 			m[a] = ret
+		}
+	}
+
+	return m, nil
+}
+
+// GetPositionReturnMap calculates the current return on all different positions of all assets with the help of the live asset
+// values retrieved from the asset.Context and maps the positions to their corresponding current return.
+func (ctx *Context) GetPositionReturnMap() (map[transaction.Position]*big.Rat, error) {
+	txCtx := ctx.TransactionContext
+
+	if txCtx == nil {
+		return nil, fmt.Errorf("transaction context is missing")
+	}
+
+	m := map[transaction.Position]*big.Rat{}
+
+	for _, asset := range txCtx.Assets {
+		positions, err := txCtx.GetAssetKeyPositions(asset.Id)
+		if err != nil {
+			return nil, err
+		}
+
+		for _, position := range positions {
+			currentWorth, err := ctx.GetPositionWorth(position)
+			if err != nil {
+				return nil, err
+			}
+
+			initialWorth := txCtx.GetPositionInitialWorth(position)
+
+			ret := big.NewRat(0, 1)
+			ret.Set(currentWorth)
+			ret.Sub(ret, initialWorth)
+			m[position] = ret
 		}
 	}
 
