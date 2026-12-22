@@ -3,6 +3,7 @@ package calculation
 import (
 	"fmt"
 	"math/big"
+	"sort"
 
 	"github.com/wlachs/wstonks/pkg/asset"
 )
@@ -75,6 +76,10 @@ func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset][]PositionWithRetur
 			m[assets[position.Asset.Id]] = append(m[assets[position.Asset.Id]], PositionWithReturn{
 				Position: position,
 				Return:   ret,
+			})
+
+			sort.Slice(m[assets[position.Asset.Id]], func(i, j int) bool {
+				return m[assets[position.Asset.Id]][i].Position.Timestamp.Before(m[assets[position.Asset.Id]][j].Position.Timestamp)
 			})
 		}
 	}
