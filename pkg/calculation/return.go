@@ -5,7 +5,6 @@ import (
 	"math/big"
 
 	"github.com/wlachs/wstonks/pkg/asset"
-	"github.com/wlachs/wstonks/pkg/transaction"
 )
 
 // GetAssetReturnMap calculates the current return on all quantities contained in the transaction.Context with the help of the live asset
@@ -40,7 +39,7 @@ func (ctx *Context) GetAssetReturnMap() (map[*asset.Asset]*big.Rat, error) {
 
 // GetPositionReturnMap calculates the current return on all different positions of all assets with the help of the live asset
 // values retrieved from the asset.Context and maps the positions to their corresponding current return.
-func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset]map[transaction.Position]*big.Rat, error) {
+func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset][]PositionWithReturn, error) {
 	assetCtx := ctx.AssetContext
 	txCtx := ctx.TransactionContext
 
@@ -49,7 +48,7 @@ func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset]map[transaction.Pos
 	}
 
 	assets := assetCtx.GetAssetKeyMap()
-	m := map[*asset.Asset]map[transaction.Position]*big.Rat{}
+	m := map[*asset.Asset][]PositionWithReturn{}
 
 	for _, asset := range txCtx.Assets {
 		positions, err := txCtx.GetAssetKeyPositions(asset.Id)
@@ -70,10 +69,13 @@ func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset]map[transaction.Pos
 			ret.Sub(ret, initialWorth)
 
 			if _, ok := m[assets[position.Asset.Id]]; !ok {
-				m[assets[position.Asset.Id]] = map[transaction.Position]*big.Rat{}
+				m[assets[position.Asset.Id]] = []PositionWithReturn{}
 			}
 
-			m[assets[position.Asset.Id]][position] = ret
+			m[assets[position.Asset.Id]] = append(m[assets[position.Asset.Id]], PositionWithReturn{
+				Position: position,
+				Return:   ret,
+			})
 		}
 	}
 
