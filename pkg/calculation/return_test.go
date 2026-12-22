@@ -49,9 +49,9 @@ func (suite *returnTestSuite) SetupTest() {
 	}
 }
 
-// TestGetPositionReturnMap_All calculates position returns.
-func (suite *returnTestSuite) TestGetPositionReturnMap_All() {
-	returns, err := suite.ctx.GetPositionReturnMap()
+// TestGetAssetPositionReturnMap_All calculates position returns.
+func (suite *returnTestSuite) TestGetAssetPositionReturnMap_All() {
+	returns, err := suite.ctx.GetAssetPositionReturnMap()
 	assets := suite.ctx.AssetContext.GetAssetKeyMap()
 
 	assert.NoError(suite.T(), err, "should not return error")

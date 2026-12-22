@@ -38,9 +38,9 @@ func (ctx *Context) GetAssetReturnMap() (map[*asset.Asset]*big.Rat, error) {
 	return m, nil
 }
 
-// GetPositionReturnMap calculates the current return on all different positions of all assets with the help of the live asset
+// GetAssetPositionReturnMap calculates the current return on all different positions of all assets with the help of the live asset
 // values retrieved from the asset.Context and maps the positions to their corresponding current return.
-func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset][]PositionWithReturn, error) {
+func (ctx *Context) GetAssetPositionReturnMap() (map[*asset.Asset][]PositionWithReturn, error) {
 	assetCtx := ctx.AssetContext
 	txCtx := ctx.TransactionContext
 
