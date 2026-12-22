@@ -40,14 +40,16 @@ func (ctx *Context) GetAssetReturnMap() (map[*asset.Asset]*big.Rat, error) {
 
 // GetPositionReturnMap calculates the current return on all different positions of all assets with the help of the live asset
 // values retrieved from the asset.Context and maps the positions to their corresponding current return.
-func (ctx *Context) GetPositionReturnMap() (map[transaction.Position]*big.Rat, error) {
+func (ctx *Context) GetPositionReturnMap() (map[*asset.Asset]map[transaction.Position]*big.Rat, error) {
+	assetCtx := ctx.AssetContext
 	txCtx := ctx.TransactionContext
 
-	if txCtx == nil {
-		return nil, fmt.Errorf("transaction context is missing")
+	if assetCtx == nil || txCtx == nil {
+		return nil, fmt.Errorf("asset or transaction context is missing")
 	}
 
-	m := map[transaction.Position]*big.Rat{}
+	assets := assetCtx.GetAssetKeyMap()
+	m := map[*asset.Asset]map[transaction.Position]*big.Rat{}
 
 	for _, asset := range txCtx.Assets {
 		positions, err := txCtx.GetAssetKeyPositions(asset.Id)
@@ -66,7 +68,12 @@ func (ctx *Context) GetPositionReturnMap() (map[transaction.Position]*big.Rat, e
 			ret := big.NewRat(0, 1)
 			ret.Set(currentWorth)
 			ret.Sub(ret, initialWorth)
-			m[position] = ret
+
+			if _, ok := m[assets[position.Asset.Id]]; !ok {
+				m[assets[position.Asset.Id]] = map[transaction.Position]*big.Rat{}
+			}
+
+			m[assets[position.Asset.Id]][position] = ret
 		}
 	}
 

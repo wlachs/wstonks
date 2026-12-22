@@ -1,7 +1,6 @@
 package calculation_test
 
 import (
-	"log"
 	"math/big"
 	"testing"
 
@@ -50,39 +49,22 @@ func (suite *returnTestSuite) SetupTest() {
 	}
 }
 
-// positionWithReturn represents a position along with its calculated return.
-type positionWithReturn struct {
-	transaction.Position
-	Return *big.Rat
-}
-
 // TestGetPositionReturnMap_All calculates position returns.
 func (suite *returnTestSuite) TestGetPositionReturnMap_All() {
 	returns, err := suite.ctx.GetPositionReturnMap()
 	assets := suite.ctx.AssetContext.GetAssetKeyMap()
 
 	assert.NoError(suite.T(), err, "should not return error")
+	assert.Len(suite.T(), returns, 5, "should have returns for 5 assets")
+	assert.Equal(suite.T(), 1, len(returns[assets["A"]]), "should have 1 positions for A")
+	assert.Equal(suite.T(), 1, len(returns[assets["B"]]), "should have 1 positions for B")
+	assert.Equal(suite.T(), 2, len(returns[assets["C"]]), "should have 2 positions for C")
+	assert.Equal(suite.T(), 2, len(returns[assets["D"]]), "should have 2 positions for D")
+	assert.Equal(suite.T(), 2, len(returns[assets["E"]]), "should have 2 positions for E")
 
-	m := map[*asset.Asset][]positionWithReturn{}
-
-	for position, ret := range returns {
-		qty, _ := position.Quantity.Float64()
-		unitPrice, _ := position.UnitPrice.Float64()
-		retFloat, _ := ret.Float64()
-		log.Printf("position: %v, %v, %v, %v, return: %v", position.Asset.Id, qty, unitPrice, position.Timestamp, retFloat)
-
-		m[assets[position.Asset.Id]] = append(m[assets[position.Asset.Id]], positionWithReturn{
-			Position: position,
-			Return:   ret,
-		})
+	p := returns[assets["A"]]
+	for position, ret := range p {
+		assert.Equal(suite.T(), big.NewRat(15, 1), position.Quantity, "should have quantity of 15 for A")
+		assert.Equal(suite.T(), big.NewRat(106851, 1000), ret, "should have return of 106.851 for A")
 	}
-
-	assert.Len(suite.T(), m, 5, "should have returns for 5 assets")
-	assert.Equal(suite.T(), 1, len(m[assets["A"]]), "should have 1 positions for A")
-	assert.Equal(suite.T(), big.NewRat(15, 1), m[assets["A"]][0].Quantity, "should have quantity of 15 for A")
-	assert.Equal(suite.T(), big.NewRat(106851, 1000), m[assets["A"]][0].Return, "should have return of 106.851 for A")
-	assert.Equal(suite.T(), 1, len(m[assets["B"]]), "should have 1 positions for B")
-	assert.Equal(suite.T(), 2, len(m[assets["C"]]), "should have 2 positions for C")
-	assert.Equal(suite.T(), 2, len(m[assets["D"]]), "should have 2 positions for D")
-	assert.Equal(suite.T(), 2, len(m[assets["E"]]), "should have 2 positions for E")
 }
