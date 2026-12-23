@@ -95,9 +95,13 @@ func (ctx *Context) GetPositionWorth(position transaction.Position) (*big.Rat, e
 	}
 
 	assetPriceMap := assetCtx.GetAssetKeyPriceMap()
+	currentPrice, ok := assetPriceMap[position.Asset.Id]
+	if !ok {
+		return nil, fmt.Errorf("no unit price found for asset %s", position.Asset.Id)
+	}
 
 	worth := big.NewRat(0, 1)
-	worth.Mul(position.Quantity, assetPriceMap[position.Asset.Id])
+	worth.Mul(position.Quantity, currentPrice)
 
 	return worth, nil
 }
