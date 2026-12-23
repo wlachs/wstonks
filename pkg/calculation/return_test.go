@@ -67,3 +67,22 @@ func (suite *returnTestSuite) TestGetAssetPositionReturnMap_All() {
 
 	assert.True(suite.T(), returns[assets["C"]][0].Position.Timestamp.Before(returns[assets["C"]][1].Position.Timestamp), "positions should be sorted by timestamp")
 }
+
+// TestGetAssetPositionReturnMap_Missing_Asset calculates position returns with an asset with missing current value.
+func (suite *returnTestSuite) TestGetAssetPositionReturnMap_Missing_Asset() {
+	assetCtx := asset.Context{}
+	assetCsv := assetio.LiveAssetCsvLoader{Path: "../../test/data/io/assets/smoke.csv"}
+	err := assetCsv.Load(&assetCtx)
+
+	if err != nil {
+		assert.Failf(suite.T(), "failed to load asset context: %s", err.Error())
+	}
+
+	suite.ctx = &calculation.Context{
+		AssetContext:       &assetCtx,
+		TransactionContext: suite.ctx.TransactionContext,
+	}
+
+	_, err = suite.ctx.GetAssetPositionReturnMap()
+	assert.EqualError(suite.T(), err, "no unit price found for asset C", "should return error")
+}
